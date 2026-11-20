@@ -33,7 +33,7 @@ Prompt caching is **off by default** for every Claude model and every other mode
 
 Patterns:
 
-- **Turns sent one after another:** pass `cache=True` on every call. Each call writes the conversation so far, and the next turn reads it. Prefer this over putting `"cache": True` on stored messages, which pile up turn after turn (Claude allows at most 4 marks per request).
+- **Turns sent one after another:** pass `cache=True` on every call. Each call writes the conversation so far, and the next turn reads it. (On OpenAI the library also keeps the previous call's mark, since OpenAI only reads a cache at a mark the new request repeats.) Prefer this over putting `"cache": True` on stored messages, which pile up turn after turn (Claude allows at most 4 marks per request).
 - **Several calls branching from one shared conversation** (e.g. different follow-ups to the same history): put `"cache": True` on the last message of the shared part, not on the end of each prompt. Marking the end would pay the write premium on text no other call reuses. OpenAI can't mark an assistant message, so on OpenAI mark the user message before it. Send one branch first and wait for it before sending the rest; branches sent at the same moment can't read each other's cache.
 - **Models with `caching = "free"`** cache automatically; the library drops your marks, so marking is harmless. **Models with `caching = "none"`** raise an error if marked; check the spec when caching code may run on many models.
 

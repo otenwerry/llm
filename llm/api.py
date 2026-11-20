@@ -255,6 +255,20 @@ def openai_parts(content, cache=None):
     return parts
 
 
+def keep_previous_mark(messages):
+    """For OpenAI's explicit caching, also mark the message the previous call marked with cache=True: the last
+    non-assistant message before the newest assistant reply. OpenAI reads a cached prefix only at a breakpoint the new
+    request also marks, so marking just the newest message (enough for Claude, which looks back for earlier cached
+    prefixes) writes the cache on every turn and never reads it (checked 2026-11-19)."""
+    last_reply = max((i for i, m in enumerate(messages[:-1]) if m["role"] == "assistant"), default=None)
+    if last_reply is None:
+        return messages
+    previous = max((i for i, m in enumerate(messages[:last_reply]) if m["role"] != "assistant"), default=None)
+    if previous is None or messages[previous].get("cache"):
+        return messages
+    return [{**m, "cache": True} if i == previous else m for i, m in enumerate(messages)]
+
+
 def openai_input(messages):
     """OpenAI-format chat messages as input items for OpenAI's Responses API. An assistant message that came from
     OpenAI is sent back exactly, encrypted reasoning included. OpenAI can't mark its own replies for caching."""
@@ -463,6 +477,8 @@ class LLM:
             raise ValueError("cache=False conflicts with a message marked for caching")
         if cache is not None:
             messages = [*messages[:-1], {**messages[-1], "cache": cache}]
+            if cache and api == "openai" and spec["caching"] == "paid":
+                messages = keep_previous_mark(messages)
         if marked := [m["cache"] for m in messages if "cache" in m]:
             if bad := set(marked) - set(CACHE_TIMES) - {False}:
                 raise ValueError(f"cache must be True, '5m', '1h', or False, not {bad}")

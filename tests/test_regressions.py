@@ -611,3 +611,27 @@ def test_abliteration_policy_block_is_not_retried(monkeypatch):
             await llm.ask('abliterated', MESSAGES)
         assert caught.value.code == 'policy_violation' and call.await_count == 1
     asyncio.run(run())
+
+
+def test_openai_cache_keeps_previous_mark():
+    """OpenAI reads a cached prefix only at a mark the new request repeats, so cache=True also marks the message the
+    previous call marked: the last non-assistant message before the newest reply. Claude gets only the newest mark."""
+    async def run():
+        llm, _, call = setup('openai', [response('openai'), response('openai')])
+        talk = [{'role': 'user', 'content': 'doc'}, {'role': 'assistant', 'content': 'ok'}, {'role': 'user', 'content': 'next'}]
+        await llm.ask('astra-6', talk, cache=True)
+        marked = [i for i, item in enumerate(call.call_args.kwargs['input'])
+                  if isinstance(item.get('content'), list) and 'prompt_cache_breakpoint' in item['content'][-1]]
+        assert marked == [0, 2]
+        tools = [{'role': 'user', 'content': 'go'},
+                 {'role': 'assistant', 'content': '', 'tool_calls': [{'id': 'c1', 'type': 'function', 'function': {'name': 'weather', 'arguments': '{}'}}]},
+                 {'role': 'tool', 'tool_call_id': 'c1', 'content': 'sunny'}]
+        await llm.ask('astra-6', tools, cache=True)
+        items = call.call_args.kwargs['input']
+        assert 'prompt_cache_breakpoint' in items[0]['content'][-1] and 'prompt_cache_breakpoint' in items[-1]['output'][-1]
+        assert 'cache' not in talk[0] and 'cache' not in tools[0]  # The caller's messages are left alone.
+        llm, _, call = setup('anthropic')
+        await llm.ask('opus-4.6', talk, cache=True)
+        blocks = [m['content'] for m in call.call_args.kwargs['messages']]
+        assert [isinstance(b, list) and 'cache_control' in b[-1] for b in blocks] == [False, False, True]
+    asyncio.run(run())
