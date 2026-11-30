@@ -224,6 +224,13 @@ caching = "free"
 host = "google-vertex"  # Zero data retention; AI Studio isn't
 max_tokens = 65_536  # Vertex's us endpoint limit (its global one takes 943,718)
 
+["hydrogen-4"]
+api = "openrouter"
+id = "google/gemini-4-hydrogen"
+caching = "free"
+host = "google-vertex"  # Zero data retention; AI Studio isn't
+max_tokens = 65_536  # Vertex's us endpoint limit (its global one takes 943,718)
+
 ["gemini-3.8-flash"]
 api = "openrouter"
 id = "google/gemini-3.8-flash"
@@ -274,6 +281,13 @@ caching = "free"
 host = "xai"
 max_tokens = 1_800_000
 
+["muse-ember"]
+api = "openrouter"
+id = "meta/muse-ember"
+caching = "free"
+host = "meta"
+max_tokens = 943718
+
 ["muse-wonder"]
 api = "openrouter"
 id = "meta/muse-wonder"
@@ -301,6 +315,13 @@ id = "meta/muse-spark-1.1"
 caching = "free"
 host = "meta"
 max_tokens = 943_718
+
+["kimi-k3.1-pro"]
+api = "openrouter"
+id = "moonshotai/kimi-k3.1-pro"
+caching = "free"
+host = "moonshotai"
+max_tokens = 943718
 
 ["kimi-k3"]
 api = "openrouter"
@@ -399,6 +420,13 @@ max_tokens = 115_200
 
 # Qwen's own models (Qwen3.8 Max and the Plus line) have no zero-data-retention host, so these are its best open-weight
 # models, from big hosts.
+
+["qwen-4-max"]
+api = "openrouter"
+id = "qwen/qwen4-max"
+caching = "free"
+host = "alibaba"
+max_tokens = 131072
 
 ["qwen-3.8-2.4t"]
 api = "openrouter"
