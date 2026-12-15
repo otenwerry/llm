@@ -131,6 +131,15 @@ temperature = false
 price = { input = 8.00, output = 40.00, cache_read = 0.40, cache_write = 10.00 }
 long_price = { above = 272_000, input = 16.00, output = 60.00, cache_read = 0.80, cache_write = 20.00 }
 
+["astra-6.3"]
+api = "openai"
+id = "gpt-6.3-astra"
+caching = "paid"
+max_tokens = 128_000
+temperature = false
+price = { input = 8.00, output = 40.00, cache_read = 0.40, cache_write = 10.00 }
+long_price = { above = 272_000, input = 16.00, output = 60.00, cache_read = 0.80, cache_write = 20.00 }
+
 ["sol-6.2"]
 api = "openai"
 id = "gpt-6.2-sol"
